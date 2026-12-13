@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تابع الصلاة</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5f4a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f3f1ea; --card:#fffdf8; --ink:#1f2a24; --muted:#6b756e; --line:#e2ded2;
+  --ok:#1f7a4d; --ok-bg:#dff1e6; --no:#b3382c; --no-bg:#f8e1dd; --accent:#1f5f4a;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121a16; --card:#1b2520; --ink:#eaf1ec; --muted:#93a39a; --line:#2b382f;
+    --ok:#5fd194; --ok-bg:#1d3a2b; --no:#f08a7e; --no-bg:#40211d; --accent:#7fd4ad;
+  }
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal",system-ui,sans-serif;line-height:1.6}
+main{max-width:460px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:28px;font-weight:800;margin:4px 0 2px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+.dayNav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.dayNav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer;font-family:inherit}
+.dayNav button:disabled{opacity:.35;cursor:default}
+.dayTitle{text-align:center;flex:1}
+.dayTitle b{display:block;font-size:19px}
+.dayTitle span{font-size:13px;color:var(--muted)}
+.score{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px}
+.score .n{font-size:44px;font-weight:800;color:var(--accent);line-height:1}
+.score .t{color:var(--muted);font-size:15px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.name{font-size:20px;font-weight:700}
+.btns{display:flex;gap:8px}
+.btns button{min-width:72px;height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--muted);font:700 16px "Tajawal",system-ui,sans-serif;cursor:pointer}
+.btns .y.on{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.btns .n.on{background:var(--no-bg);border-color:var(--no);color:var(--no)}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;text-align:center}
+.msg p{margin:0 0 10px}
+input{width:100%;height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:500 18px "Tajawal",system-ui,sans-serif;padding:0 12px;margin-bottom:10px;text-align:center}
+.go{display:block;width:100%;height:48px;border-radius:12px;border:none;background:var(--accent);color:var(--bg);font:700 17px "Tajawal",system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none;line-height:48px;margin-top:18px}
+.err{color:var(--no);font-size:14px;margin:0 0 8px}
+.splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--accent);color:var(--bg);text-align:center;cursor:pointer;transition:opacity .5s;padding:24px}
+.splash.hide{opacity:0;pointer-events:none}
+.splash.s0{z-index:51}
+.splash.s2{z-index:49;gap:8px}
+.splash.s2 b{font-size:40px}
+.splash.s2 span{margin-top:12px}
+.splash b{font-size:46px;font-weight:800;line-height:1.3}
+.splash span{font-size:15px;opacity:.85}
+h2{font-size:18px;margin:26px 0 10px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 2px 6px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink)}
+.wd.sel{border-color:var(--accent);border-width:2px}
+.wd small{display:block;font-size:11px;color:var(--muted)}
+.wd b{display:block;font-size:17px;margin-top:2px}
+.wd .dots{display:flex;justify-content:center;gap:2px;margin-top:4px;height:6px}
+.dots s{width:5px;height:5px;border-radius:50%;background:var(--line);text-decoration:none}
+.dots s.y{background:var(--ok)}.dots s.n{background:var(--no)}
+.foot{margin-top:22px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+.foot button{background:none;border:none;color:var(--no);font:inherit;cursor:pointer;text-decoration:underline}
+.confirm{display:none;margin-top:10px;padding:12px;border:1px solid var(--no);border-radius:10px;background:var(--no-bg);font-size:14px}
+.confirm.show{display:block}
+.confirm button{margin-inline-start:8px;font:700 14px "Tajawal",system-ui,sans-serif;padding:6px 12px;border-radius:8px;border:1px solid var(--no);background:transparent;color:var(--no);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="splash s0" id="splash0" role="button" tabindex="0"><b>أهلًا بكم في تابع الصلاة</b><span style="font-size:22px;opacity:1;font-weight:700">ابراهيم يرحب بكم</span><span style="max-width:300px;line-height:1.8">نتعاون على الطاعة ونتابع صلواتنا يومًا بيوم. تقبّل الله منّا ومنكم</span></div>
+<div class="splash" id="splash" role="button" tabindex="0"><b>صلِّ على النبي ﷺ</b><span>اضغط للدخول</span></div>
+<div class="splash s2" id="splash2" role="button" tabindex="0"><b>أستغفر الله</b><b>أستغفر الله</b><b>أستغفر الله</b><span>اضغط للدخول</span></div>
+<main>
+  <h1>تابع الصلاة</h1>
+  <p class="sub" id="sub">سجّل الصلوات الخمس كل يوم</p>
+  <div class="msg" id="ask" style="display:none"><p id="askT">اسمك إيه؟</p><input id="nm" maxlength="20" placeholder="اكتب اسمك" autocomplete="off"><button class="go" id="saveNm" style="margin-top:0">ابدأ</button></div>
+  <div id="app" style="display:none">
+    <div class="dayNav">
+      <button id="next" aria-label="اليوم التالي">›</button>
+      <div class="dayTitle"><b id="dTitle"></b><span id="dSub"></span></div>
+      <button id="prev" aria-label="اليوم السابق">‹</button>
+    </div>
+    <div class="score"><span class="n" id="cnt">0</span><span class="t">من ٥ صلوات</span></div>
+    <div class="bar"><i id="fill"></i></div>
+    <div id="list"></div>
+    <h2>آخر ٧ أيام</h2>
+    <div class="week" id="week"></div>
+    <a class="go" id="wa" href="#" target="_blank" rel="noopener">ابعت ملخص الأسبوع على واتساب</a>
+    <div class="foot"><span>يُحفظ السجل على هذا الجهاز</span><button id="reset"></button></div>
+    <div class="confirm" id="confirm">اكتب الرقم السري لمسح السجل
+      <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="الرقم السري" style="margin-top:8px">
+      <p class="err" id="err" style="display:none">الرقم السري غلط</p>
+      <button id="yes">امسح</button><button id="no">إلغاء</button>
+    </div>
+  </div>
+</main>
+<script>
+(function(){
+  var PR=[["fajr","الفجر"],["dhuhr","الظهر"],["asr","العصر"],["maghrib","المغرب"],["isha","العشاء"]];
+  var OWNER_PHONE="201281215933", PIN="0009", KEY="prayer-log-v3";
+  function $(id){ return document.getElementById(id); }
+  var ar=new Intl.NumberFormat("ar-EG");
+  function fmt(d){ var m=d.getMonth()+1, x=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x; }
+  var today=new Date(); today.setHours(0,0,0,0);
+  var cur=new Date(today);
+  var st={people:{},last:null};
+  try{ var raw=localStorage.getItem(KEY); if(raw){ var p=JSON.parse(raw); if(p&&p.people) st=p; } }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  function days(){ return st.people[st.last]||{}; }
+
+  var sp=$("splash"), sp2=$("splash2"), sp0=$("splash0"), closed0=false, closed1=false;
+  function closeSp2(){ if(sp2.style.display==="none") return; sp2.classList.add("hide"); setTimeout(function(){ sp2.style.display="none"; },600); }
+  function closeSp(){ if(closed1) return; closed1=true; sp.classList.add("hide"); setTimeout(function(){ sp.style.display="none"; },600); setTimeout(closeSp2,3500); }
+  function closeSp0(){ if(closed0) return; closed0=true; sp0.classList.add("hide"); setTimeout(function(){ sp0.style.display="none"; },600); setTimeout(closeSp,3500); }
+  sp0.onclick=closeSp0; sp.onclick=closeSp; sp2.onclick=closeSp2;
+  setTimeout(closeSp0,3000);
+
+  function toggle(k,v){
+    var key=fmt(cur), d=days(); if(!d[key]) d[key]={};
+    if(d[key][k]===v) delete d[key][k]; else d[key][k]=v;
+    st.people[st.last]=d; save(); render();
+  }
+  function summary(){
+    var d=days(), total=0, lines=[];
+    for(var i=6;i>=0;i--){
+      var x=new Date(today); x.setDate(today.getDate()-i);
+      var r=d[fmt(x)]||{}, c=0;
+      PR.forEach(function(q){ if(r[q[0]]===true) c++; });
+      total+=c;
+      lines.push(x.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"numeric"})+": "+ar.format(c)+" من ٥");
+    }
+    return "تقرير الصلاة 🕌\nالاسم: "+st.last+"\nآخر ٧ أيام:\n"+lines.join("\n")+"\nالمجموع: "+ar.format(total)+" من ٣٥";
+  }
+
+  function render(){
+    var names=Object.keys(st.people);
+    if(names.length&&names.indexOf(st.last)<0) st.last=names[0];
+    if(!names.length){ $("ask").style.display="block"; $("app").style.display="none"; return; }
+    $("app").style.display="block";
+    $("sub").textContent="سجل "+st.last;
+    var d=days(), key=fmt(cur), day=d[key]||{}, isToday=key===fmt(today);
+    $("dTitle").textContent=isToday?"اليوم":cur.toLocaleDateString("ar-EG",{weekday:"long"});
+    $("dSub").textContent=cur.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
+    $("next").disabled=isToday;
+    var done=0; PR.forEach(function(q){ if(day[q[0]]===true) done++; });
+    $("cnt").textContent=ar.format(done); $("fill").style.width=(done/5*100)+"%";
+    var list=$("list"); list.innerHTML="";
+    PR.forEach(function(q){
+      var row=document.createElement("div"); row.className="row";
+      var nm=document.createElement("span"); nm.className="name"; nm.textContent=q[1];
+      var b=document.createElement("div"); b.className="btns";
+      var y=document.createElement("button"); y.className="y"+(day[q[0]]===true?" on":""); y.textContent="✓ صح";
+      var n=document.createElement("button"); n.className="n"+(day[q[0]]===false?" on":""); n.textContent="✗ غلط";
+      y.onclick=function(){ toggle(q[0],true); }; n.onclick=function(){ toggle(q[0],false); };
+      b.appendChild(y); b.appendChild(n); row.appendChild(nm); row.appendChild(b); list.appendChild(row);
+    });
+    var wk=$("week"); wk.innerHTML="";
+    for(var i=6;i>=0;i--){
+      var x=new Date(today); x.setDate(today.getDate()-i);
+      var k=fmt(x), rec=d[k]||{}, c=0;
+      PR.forEach(function(q){ if(rec[q[0]]===true) c++; });
+      var el=document.createElement("button"); el.className="wd"+(k===key?" sel":"");
+      var dots=PR.map(function(q){ return '<s class="'+(rec[q[0]]===true?"y":rec[q[0]]===false?"n":"")+'"></s>'; }).join("");
+      el.innerHTML="<small>"+x.toLocaleDateString("ar-EG",{weekday:"short"})+"</small><b>"+ar.format(c)+"</b><span class='dots'>"+dots+"</span>";
+      (function(dd){ el.onclick=function(){ cur=new Date(dd); render(); }; })(x);
+      wk.appendChild(el);
+    }
+    $("wa").href="https://wa.me/"+OWNER_PHONE+"?text="+encodeURIComponent(summary());
+    $("reset").textContent="مسح السجل والاسم";
+  }
+
+  $("saveNm").onclick=function(){
+    var n=$("nm").value.trim(); if(!n) return;
+    if(!st.people[n]) st.people[n]={};
+    st.last=n; save(); $("ask").style.display="none"; render();
+  };
+  $("prev").onclick=function(){ cur.setDate(cur.getDate()-1); render(); };
+  $("next").onclick=function(){ if(fmt(cur)<fmt(today)){ cur.setDate(cur.getDate()+1); render(); } };
+  $("reset").onclick=function(){ $("pin").value=""; $("err").style.display="none"; $("confirm").classList.add("show"); };
+  $("no").onclick=function(){ $("confirm").classList.remove("show"); };
+  $("yes").onclick=function(){
+    if($("pin").value===PIN){ delete st.people[st.last]; st.last=null; save(); $("confirm").classList.remove("show"); render(); }
+    else $("err").style.display="block";
+  };
+  render();
+})();
+</script>
+</body>
+</html>
